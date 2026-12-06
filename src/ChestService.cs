@@ -221,11 +221,13 @@ namespace Cjayride.BossLootChests
             {
                 Vector3 probe = death + SideOffset(slot) + _searchOffsets[i];
                 Vector3 floor;
-                if (!TryFloor(probe, 120f, out floor))
+                float maxDrop = death.y > 4000f ? 120f : 80f;
+                if (!TryFloor(probe, maxDrop, out floor))
                 {
                     continue;
                 }
 
+                floor = PreferDeathHeight(death, floor);
                 if (IsOpen(floor))
                 {
                     pos = floor;
@@ -270,6 +272,24 @@ namespace Cjayride.BossLootChests
 
             floor = origin;
             return false;
+        }
+
+        static Vector3 PreferDeathHeight(Vector3 origin, Vector3 floor)
+        {
+            if (origin.y > 4000f)
+            {
+                return floor;
+            }
+
+            float water = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : 30f;
+            if (floor.y < water - 0.05f)
+            {
+                Vector3 atWater = floor;
+                atWater.y = water + 0.35f;
+                return atWater;
+            }
+
+            return floor;
         }
 
         static bool IsOpen(Vector3 floor)
@@ -331,6 +351,7 @@ namespace Cjayride.BossLootChests
         static readonly Vector3[] _searchOffsets =
         {
             Vector3.zero,
+            new Vector3(0f, 1.2f, 0f),
             new Vector3(1.6f, 0f, 0f),
             new Vector3(-1.6f, 0f, 0f),
             new Vector3(0f, 0f, 1.6f),

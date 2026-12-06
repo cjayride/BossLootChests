@@ -31,9 +31,9 @@ namespace Cjayride.BossLootChests
             AddIdleSeconds = config.Bind("General", "AddIdleSeconds", 1200f,
                 "Creatures that were near the boss while it was alive still go into the chest after it dies. " +
                 "This many seconds after the boss dies, an add that nobody is fighting is forgotten. Fighting it resets the timer.");
-            MergeSeconds = config.Bind("General", "MergeSeconds", 8f,
+            MergeSeconds = config.Bind("General", "MergeSeconds", 20f,
                 "Boss loot that arrives within this many seconds of an existing boss chest (Path of Valheiman reward, then ragdoll loot) goes into that chest when it has room.");
-            MergeRadius = config.Bind("General", "MergeRadius", 16f,
+            MergeRadius = config.Bind("General", "MergeRadius", 40f,
                 "Meters. Later boss loot only merges into a chest this close to the drop. Set MergeSeconds or MergeRadius to 0 to disable merging.");
             PerPlayerAmounts = config.Bind("General", "PerPlayerAmounts", true,
                 "Boss drops marked one-per-player count only players within PerPlayerRange of the boss when it dies. " +

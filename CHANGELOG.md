@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.0
+- **Ash Queen:** Phases 1–2 hold boss loot for the phase 3 chest (one chest at the end).
+- **Adds:** Drops near a living boss are held until the boss chest exists; remembered adds no longer require combat-only tracking.
+- **Chest placement:** Water kills (Kraken, Balder, etc.) place the chest at the surface; small vertical search offsets for awkward floors.
+- **Capture:** Ragdoll loot ends reliably when a boss capture is still open; boss prefab name tracked for multi-phase fights.
+- **Defaults:** `MergeSeconds` 20, `MergeRadius` 40 (config; existing cfg files keep their values until you update).
+
+## 1.1.7
+- Ash Queen phases 1–2 hold loot for the phase 3 chest instead of dumping it on the ground.
+
+## 1.1.6
+- Ocean/Kraken/Balder chests sit on the water, not the seabed.
+- Boss death always dumps loot into a chest even if the ragdoll never fires (`kill` / K).
+
+## 1.1.5
+- Chest snaps to the floor under the death (flying `kill` no longer leaves it in the air).
+- If the boss uses a ragdoll, loot capture waits for ragdoll drops (Balder / Hel Demon).
+
+## 1.1.4
+- Ash Queen phases 1–2 no longer spawn a BossLootChest via ragdoll loot (only phase 3).
+
+## 1.1.3
+- Removed HBC-specific shard inject/trim (shards are Drop That or HBC alone, not both).
+
+## 1.1.2
+- Summoner loot during a boss fight is held and dumped into the boss chest at the end, not dropped on the ground.
+
+## 1.1.1
+- Overworld chests stay near the kill height (ocean altars / platforms). No more raycast 120m into the rock under Balder.
+
 ## 1.1.0
 - **Chest placement:** Boss loot chests spawn on the floor under the kill — outdoor bosses, flying kills, and **dungeon bosses (Queen)**. No more terrain snap that dropped loot outside the citadel or inside rock.
 - **Safety:** If there is no clear floor, loot drops on the ground instead of burying a chest.

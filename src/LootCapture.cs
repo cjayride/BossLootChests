@@ -28,6 +28,7 @@ namespace Cjayride.BossLootChests
         static readonly Dictionary<ZDOID, Character> _liveBosses = new Dictionary<ZDOID, Character>();
         static readonly List<ZDOID> _expired = new List<ZDOID>();
         static bool _rememberedCapture;
+        static string _bossPrefab;
 
         sealed class AddNote
         {
@@ -49,8 +50,13 @@ namespace Cjayride.BossLootChests
 
         static long Now => ZNet.instance != null ? ZNet.instance.GetTime().Ticks : 0L;
 
-        internal static void BeginBoss(Vector3 origin)
+        internal static void BeginBoss(Vector3 origin, string prefabName = null)
         {
+            if (!string.IsNullOrEmpty(prefabName))
+            {
+                _bossPrefab = prefabName;
+            }
+
             Begin(origin, false);
         }
 
@@ -72,7 +78,7 @@ namespace Cjayride.BossLootChests
                     continue;
                 }
 
-                if (!InCombat(character) || !character.m_nview || !character.m_nview.IsValid())
+                if (!character.m_nview || !character.m_nview.IsValid())
                 {
                     continue;
                 }
@@ -175,6 +181,35 @@ namespace Cjayride.BossLootChests
             return until > Now;
         }
 
+        internal static bool NearLiveBoss(Vector3 pos)
+        {
+            float radiusSqr = Radius * Radius;
+            foreach (KeyValuePair<ZDOID, Character> boss in _liveBosses)
+            {
+                if (boss.Value && (pos - boss.Value.transform.position).sqrMagnitude <= radiusSqr)
+                {
+                    return true;
+                }
+            }
+
+            List<Character> all = Character.GetAllCharacters();
+            for (int i = 0; i < all.Count; i++)
+            {
+                Character character = all[i];
+                if (!character || character.IsDead() || !character.IsBoss())
+                {
+                    continue;
+                }
+
+                if ((pos - character.transform.position).sqrMagnitude <= radiusSqr)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         internal static void BeginAdd(Character character)
         {
             if (!character)
@@ -182,11 +217,17 @@ namespace Cjayride.BossLootChests
                 return;
             }
 
-            BeginAdd(character.GetCenterPoint(), IsRemembered(character));
+            bool remembered = IsRemembered(character) || NearLiveBoss(character.transform.position);
+            BeginAdd(character.GetCenterPoint(), remembered);
         }
 
         internal static void BeginAdd(Vector3 origin, bool remembered = false)
         {
+            if (!remembered)
+            {
+                remembered = NearLiveBoss(origin);
+            }
+
             // If this is a remembered add (ragdoll loot with keep==1) and there's already an active capture,
             // check if we can route to an existing chest instead of creating a new capture level.
             if (_depth > 0 && remembered)
@@ -254,13 +295,22 @@ namespace Cjayride.BossLootChests
                 return;
             }
 
+            items.InsertRange(0, _held);
+            _held.Clear();
+            string boss = _bossPrefab;
+            _bossPrefab = null;
             if (items.Count == 0)
             {
                 return;
             }
 
-            items.InsertRange(0, _held);
-            _held.Clear();
+            if (HoldUntilLastPhase(boss))
+            {
+                _held.AddRange(items);
+                Plugin.Log.LogInfo("BossLootChests: holding " + items.Count + " stack(s) until Ash Queen phase 3.");
+                return;
+            }
+
             PlaceBossLoot(_origin, items);
         }
 
@@ -405,6 +455,13 @@ namespace Cjayride.BossLootChests
             ZNetView collector = FindCollector(pos, remembered);
             if (collector == null)
             {
+                if (remembered || NearLiveBoss(pos))
+                {
+                    _held.AddRange(items);
+                    Plugin.Log.LogInfo("BossLootChests: holding " + items.Count + " add stack(s) until the boss chest.");
+                    return;
+                }
+
                 ChestService.DropOnGround(items, pos);
                 return;
             }
@@ -788,6 +845,24 @@ namespace Cjayride.BossLootChests
 
             _chestIds.Add(zdo.m_uid);
             return true;
+        }
+
+        static bool HoldUntilLastPhase(string prefab)
+        {
+            if (string.IsNullOrEmpty(prefab))
+            {
+                return false;
+            }
+
+            bool queen = prefab.IndexOf("AshQueen", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || prefab.IndexOf("HuldraQueen", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!queen)
+            {
+                return false;
+            }
+
+            return prefab.IndexOf("AshQueen3", System.StringComparison.OrdinalIgnoreCase) < 0
+                && prefab.IndexOf("HuldraQueen3", System.StringComparison.OrdinalIgnoreCase) < 0;
         }
 
         static bool IsMarkedChest(ZDO zdo)

@@ -27,7 +27,7 @@ namespace Cjayride.BossLootChests
 
             if (character.IsBoss())
             {
-                LootCapture.BeginBoss(character.GetCenterPoint());
+                LootCapture.BeginBoss(character.GetCenterPoint(), character.gameObject.name);
                 return;
             }
 
@@ -103,6 +103,11 @@ namespace Cjayride.BossLootChests
         }
 
         static readonly List<Player> _nearby = new List<Player>();
+
+        internal static int NearbyPlayerCount(Vector3 pos)
+        {
+            return NearbyPlayers(pos);
+        }
 
         static int NearbyPlayers(Vector3 pos)
         {
@@ -184,7 +189,7 @@ namespace Cjayride.BossLootChests
         [HarmonyPriority(Priority.Last)]
         static void RagdollLootEnd(bool __state)
         {
-            if (__state)
+            if (__state || LootCapture.Active)
             {
                 LootCapture.End();
             }
